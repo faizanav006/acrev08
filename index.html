@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ACE Access">
+<title>ACE Access Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1c1c1c;--navy2:#2c2c2c;--navy3:#242424;--navy4:#444444;
+  --bg:#f5f5f5;--bg2:#ebebeb;--white:#fff;
+  --border:#e0e0e0;--border2:#cccccc;
+  --text:#111111;--text2:#444444;--text3:#888888;--text4:#bbbbbb;
+  --green:#2da44e;--gbg:#f0fdf4;--gbr:#86efac;
+  --amber:#d97706;--abg:#fffbeb;--abr:#fcd34d;
+  --red:#e63946;--rbg:#fef2f2;--rbr:#fca5a5;
+  --crimson:#e63946;--crimson2:#c0272d;
+  --purple:#7c3aed;--pbg:#f5f3ff;
+  --r:8px;--rl:12px;--f:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--f);background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+.screen.hidden{display:none;}
+
+/* FIRST TIME SETUP SCREEN */
+#ftScreen{background:#1c1c1c;}
+.ft-logo{color:#fff;font-size:22px;font-weight:600;letter-spacing:2px;margin-bottom:4px;text-align:center;}
+.ft-logo span{color:var(--text4);font-weight:300;}
+.ft-tag{color:var(--text4);font-size:11px;letter-spacing:1.5px;margin-bottom:32px;text-align:center;}
+.ft-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:28px 24px;width:100%;max-width:360px;}
+.ft-step{color:var(--text4);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;text-align:center;}
+.ft-title{color:#fff;font-size:16px;font-weight:600;margin-bottom:6px;text-align:center;}
+.ft-sub{color:var(--text4);font-size:12px;margin-bottom:20px;text-align:center;line-height:1.6;}
+.ft-inp{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--r);padding:11px 13px;color:#fff;font-family:var(--f);font-size:13px;outline:none;margin-bottom:10px;}
+.ft-inp::placeholder{color:rgba(255,255,255,.35);}
+.ft-inp:focus{border-color:rgba(255,255,255,.5);}
+.ft-btn{width:100%;padding:12px;border-radius:var(--r);border:none;font-family:var(--f);font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;margin-top:4px;}
+.ft-btn.primary{background:#fff;color:var(--navy);}
+.ft-btn.primary:hover{background:var(--text4);}
+.ft-btn.ghost{background:rgba(255,255,255,.1);color:var(--text4);margin-top:8px;}
+.ft-err{color:#fca5a5;font-size:12px;text-align:center;margin-top:10px;min-height:18px;}
+.ft-progress{display:flex;justify-content:center;gap:6px;margin-bottom:24px;}
+.ft-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);}
+.ft-dot.on{background:#fff;}
+
+/* ── PIN GRID (shared) ── */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto;}
+.pbtn{padding:14px;border-radius:var(--r);font-size:18px;cursor:pointer;text-align:center;transition:all .15s;font-family:var(--f);}
+.pbtn:active{transform:scale(.95);}
+.pdots{display:flex;justify-content:center;gap:12px;margin:14px 0 18px;}
+.pdot{width:13px;height:13px;border-radius:50%;transition:background .15s;}
+
+/* LOGIN SCREEN */
+#loginScreen{background:#1c1c1c;}
+.l-logo{color:#fff;font-size:20px;font-weight:600;letter-spacing:2px;margin-bottom:3px;text-align:center;}
+.l-logo span{color:var(--text4);font-weight:300;}
+.l-tag{color:var(--text4);font-size:11px;letter-spacing:1.5px;margin-bottom:28px;text-align:center;}
+.l-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:24px;width:100%;max-width:300px;}
+.l-field{margin-bottom:14px;}
+.l-label{color:var(--text4);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;display:block;}
+.l-inp{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:10px 12px;color:#fff;font-family:var(--f);font-size:14px;outline:none;-webkit-appearance:none;}
+.l-inp::placeholder{color:rgba(255,255,255,.3);}
+.l-inp:focus{border-color:rgba(255,255,255,.4);}
+.l-divider{color:var(--text4);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;text-align:center;margin-bottom:12px;}
+.l-pbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;}
+.l-pdot{background:rgba(255,255,255,.2);}
+.l-pdot.on{background:#fff;}
+.l-err{color:#fca5a5;font-size:12px;text-align:center;margin-top:10px;min-height:18px;}
+
+/* ── HEADER ── */
+.hdr{background:var(--navy);padding:0 14px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.hdr-logo{color:#fff;font-size:13px;font-weight:600;letter-spacing:1.5px;}
+.hdr-logo span{color:var(--text4);font-weight:300;}
+.hdr-r{display:flex;align-items:center;gap:8px;}
+.hdr-clock{font-size:11px;color:var(--text4);}
+.acc-badge{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.5px;}
+.ab-super{background:#7c3aed;color:#fff;}
+.ab-full{background:#e63946;color:#fff;}
+.ab-ci{background:#2da44e;color:#fff;}
+.opill{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text4);}
+.odot{width:6px;height:6px;border-radius:50%;background:var(--text3);}
+.odot.on{background:#4ade80;}
+.odot.sy{background:#e63946;animation:blink .8s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.soBtn{padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--text4);font-size:11px;cursor:pointer;font-family:var(--f);}
+.soBtn:hover{background:rgba(255,255,255,.1);}
+
+/* ── BREADCRUMB ── */
+.bc{background:var(--navy2);padding:5px 14px;display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.bci{font-size:11px;color:var(--text4);}
+.bcs{font-size:11px;color:var(--navy4);}
+.bcc{font-size:11px;color:#fff;font-weight:500;}
+
+/* ── NAV ── */
+.nav{background:var(--navy3);display:flex;border-bottom:1px solid var(--navy2);flex-shrink:0;padding:0 6px;overflow-x:auto;}
+.nt{padding:10px 13px;font-size:11px;font-weight:500;color:var(--text4);cursor:pointer;border-bottom:2px solid transparent;letter-spacing:.5px;transition:all .2s;white-space:nowrap;}
+.nt.active{color:#fff;border-bottom-color:#fff;}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;}
+.view{display:none;padding:16px;}
+.view.active{display:block;}
+
+/* ── STATION TABS ── */
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.stab{padding:5px 13px;border-radius:5px;border:1px solid var(--border);background:var(--white);color:var(--text2);font-size:12px;cursor:pointer;transition:all .2s;}
+.stab.active{background:#1c1c1c;color:#fff;border-color:#1c1c1c;}
+.slbl{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;font-weight:500;}
+
+/* ── LOCATION GRID ── */
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;}
+.lcard{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:13px;position:relative;overflow:hidden;transition:box-shadow .15s;}
+.lcard:hover{box-shadow:0 2px 10px rgba(15,45,92,.09);}
+.ltop{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rl) var(--rl) 0 0;}
+.lav .ltop{background:var(--green);}
+.locc .ltop{background:var(--crimson);}
+.lful .ltop{background:#991b1b;}
+.lname{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.lstat{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);}
+.locc .lstat{color:var(--crimson);}
+.lful .lstat{color:#991b1b;}
+.lcap{font-size:10px;color:var(--text3);margin-top:2px;}
+.lchips{margin-top:8px;display:flex;flex-direction:column;gap:3px;}
+.chip{font-size:11px;color:var(--text2);background:var(--abg);border:1px solid var(--abr);border-radius:4px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chip.ov{background:var(--rbg);border-color:var(--rbr);color:var(--crimson);}
+.lbtns{display:flex;gap:6px;margin-top:10px;}
+.lb{flex:1;padding:7px 4px;border-radius:5px;font-size:10px;cursor:pointer;letter-spacing:.5px;border:1px solid;transition:all .15s;text-align:center;font-weight:500;}
+.lb:active{transform:scale(.96);}
+.lb-in{background:var(--gbg);border-color:var(--gbr);color:var(--green);}
+.lb-in.dis{opacity:.38;cursor:not-allowed;}
+.lb-out{background:var(--rbg);border-color:var(--rbr);color:var(--red);}
+
+/* ── MODALS ── */
+.ovl{position:fixed;inset:0;background:rgba(15,45,92,.42);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.ovl.open{opacity:1;pointer-events:all;}
+.modal{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:22px;width:100%;max-width:420px;transform:translateY(12px);transition:transform .2s;max-height:90vh;overflow-y:auto;}
+.ovl.open .modal{transform:translateY(0);}
+.mhd{font-size:16px;font-weight:600;color:var(--navy);margin-bottom:2px;}
+.msub{font-size:11px;color:var(--text3);margin-bottom:18px;}
+
+/* ── FORM ── */
+.fg{margin-bottom:12px;}
+.fl{display:block;font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;font-weight:500;}
+.fi{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px;color:var(--text);font-family:var(--f);font-size:13px;outline:none;transition:border .2s;-webkit-appearance:none;}
+.fi:focus{border-color:var(--navy3);}
+.fi::placeholder{color:var(--text3);}
+.fsel{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px;color:var(--text);font-family:var(--f);font-size:13px;outline:none;-webkit-appearance:none;cursor:pointer;}
+.fdrop{background:var(--white);border:1px solid var(--border);border-radius:var(--r);margin-top:3px;max-height:140px;overflow-y:auto;box-shadow:0 4px 12px rgba(15,45,92,.09);}
+.fdi{padding:9px 11px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s;}
+.fdi:last-child{border-bottom:none;}
+.fdi:hover{background:var(--bg);}
+.fdi .ds{font-size:11px;color:var(--text3);margin-top:1px;}
+.warnbox{background:var(--rbg);border:1px solid var(--rbr);border-radius:var(--r);padding:11px;margin-bottom:13px;font-size:12px;color:var(--red);line-height:1.6;}
+
+/* ── CO LIST ── */
+.colist{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.cop{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all .15s;}
+.cop:hover,.cop.sel{border-color:var(--red);background:var(--rbg);}
+.cop-n{font-size:13px;font-weight:500;color:var(--text);}
+.cop-m{font-size:11px;color:var(--text3);margin-top:2px;}
+.otag{font-size:9px;background:var(--rbg);color:var(--red);border:1px solid var(--rbr);border-radius:3px;padding:1px 5px;margin-left:5px;}
+
+/* ── BUTTONS ── */
+.brow{display:flex;gap:8px;margin-top:16px;}
+.btn{flex:1;padding:11px;border-radius:var(--r);border:none;font-family:var(--f);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn:active{transform:scale(.97);}
+.btn-n{background:#1c1c1c;color:#fff;}
+.btn-r{background:var(--crimson);color:#fff;}
+.btn-g{background:var(--green);color:#fff;}
+.btn-gh{background:var(--bg);color:var(--text2);border:1px solid var(--border);flex:.5;}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center;}
+.stn{font-size:22px;font-weight:700;color:var(--navy);line-height:1;}
+.stl{font-size:9px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;}
+
+/* ── LOG ── */
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;align-items:center;}
+.fi-s{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;color:var(--text);font-family:var(--f);font-size:12px;outline:none;flex:1;min-width:100px;}
+.fi-s::placeholder{color:var(--text3);}
+.fs-s{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;color:var(--text2);font-family:var(--f);font-size:11px;outline:none;-webkit-appearance:none;cursor:pointer;}
+.ebtn{padding:7px 12px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);color:var(--green);font-size:11px;cursor:pointer;font-weight:500;white-space:nowrap;font-family:var(--f);}
+.tblw{border:1px solid var(--border);border-radius:var(--r);overflow-x:auto;background:var(--white);}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{background:var(--bg2);padding:9px 10px;text-align:left;font-size:9px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--border);font-weight:600;}
+td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text2);white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg);}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:600;letter-spacing:.5px;}
+.b-in{background:var(--gbg);color:var(--green);border:1px solid var(--gbr);}
+.b-out{background:var(--rbg);color:var(--red);border:1px solid var(--rbr);}
+.b-sy{background:var(--gbg);color:var(--green);}
+.b-lo{background:var(--abg);color:var(--amber);}
+.b-wi{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;}
+
+/* ── QUICK OUT ── */
+.qlist{display:flex;flex-direction:column;gap:8px;}
+.qcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.qcard.ov{border-color:var(--rbr);background:var(--rbg);}
+.qname{font-size:13px;font-weight:500;color:var(--text);}
+.qmeta{font-size:11px;color:var(--text3);margin-top:2px;}
+.qbtn{padding:6px 12px;background:var(--rbg);border:1px solid var(--rbr);border-radius:5px;color:var(--crimson);font-size:11px;cursor:pointer;font-weight:500;font-family:var(--f);flex-shrink:0;}
+
+/* ── ADMIN DASH ── */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;}
+.acard{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;}
+.ahd{background:#1c1c1c;color:#fff;padding:12px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;}
+.ahd .cnt{font-size:11px;color:var(--text4);font-weight:400;}
+.astb{padding:10px 14px;border-bottom:1px solid var(--border);}
+.astb:last-child{border-bottom:none;}
+.astn{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;}
+.alrow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bg2);}
+.alrow:last-child{border-bottom:none;}
+.alb{font-size:9px;padding:2px 6px;border-radius:3px;font-weight:600;flex-shrink:0;}
+.alb-e{background:var(--gbg);color:var(--green);}
+.alb-o{background:var(--abg);color:var(--amber);}
+.alb-v{background:var(--rbg);color:var(--red);}
+
+/* ── REPORT ── */
+.rsec{margin-bottom:20px;}
+.rhd{font-size:13px;font-weight:600;color:#1c1c1c;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--crimson);}
+.rrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bg2);font-size:12px;}
+.rrow:last-child{border-bottom:none;}
+.rkey{color:var(--text2);}
+.rval{color:var(--text);font-weight:500;}
+
+/* ── SETUP ── */
+.ssec{margin-bottom:22px;}
+.shd{font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid var(--border);margin-bottom:12px;font-weight:600;}
+.tagw{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.tag{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:4px 9px;font-size:11px;color:var(--text2);display:flex;align-items:center;gap:5px;}
+.tx{color:var(--text3);cursor:pointer;font-size:14px;line-height:1;}
+.tx:hover{color:var(--red);}
+.arow{display:flex;gap:6px;margin-top:6px;}
+.ai{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:var(--text);font-family:var(--f);font-size:12px;outline:none;}
+.ai:focus{border-color:var(--navy3);}
+.ai::placeholder{color:var(--text3);}
+.abtn{padding:8px 12px;background:var(--white);border:1px solid var(--border2);border-radius:var(--r);color:var(--navy);font-family:var(--f);font-size:11px;cursor:pointer;font-weight:500;white-space:nowrap;}
+.sblk{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:14px;margin-bottom:12px;}
+.sblk-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.ni{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:var(--text);font-family:var(--f);font-size:14px;font-weight:600;outline:none;}
+.ni:focus{border-color:var(--navy3);}
+.stblk{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:8px;}
+.coblk{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:14px;margin-bottom:10px;}
+.rm{background:none;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;color:var(--red);cursor:pointer;font-size:13px;}
+.fbtn{width:100%;padding:10px;background:var(--white);border:1px solid var(--border2);border-radius:var(--r);color:#1c1c1c;font-family:var(--f);font-size:12px;cursor:pointer;font-weight:500;margin-top:6px;text-align:center;display:block;}
+.fbtn.red{color:var(--crimson);}
+.cbtn{width:100%;padding:11px;background:#1c1c1c;border:none;border-radius:var(--r);color:#fff;font-family:var(--f);font-size:13px;font-weight:600;cursor:pointer;margin-top:4px;}
+.lrow-s{display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--border);border-radius:5px;padding:6px 8px;margin-bottom:5px;}
+.capi{width:50px;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:4px 7px;font-size:12px;color:var(--text);outline:none;text-align:center;font-family:var(--f);}
+.irow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.irow:last-child{border-bottom:none;}
+.ir-l{font-size:13px;color:var(--text);}
+.ir-s{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* ── PEOPLE CARDS ── */
+.pcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:8px;}
+.pcard-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;gap:8px;}
+.pname{font-size:13px;font-weight:600;color:var(--text);}
+.pmeta{font-size:11px;color:var(--text3);margin-top:2px;}
+.ap{font-size:10px;padding:3px 8px;border-radius:4px;font-weight:600;white-space:nowrap;flex-shrink:0;}
+.ap-s{background:var(--pbg);color:var(--purple);}
+.ap-f{background:#e0f2fe;color:#0369a1;}
+.ap-c{background:var(--gbg);color:var(--green);}
+.pbtns{display:flex;gap:6px;}
+.pbtn2{padding:5px 10px;border-radius:5px;font-size:11px;cursor:pointer;font-family:var(--f);font-weight:500;border:1px solid var(--border);background:var(--bg);color:var(--text2);}
+.pbtn2.d{color:var(--red);}
+
+/* ── CHANGE PIN MODAL ── */
+.cp-pdot{width:13px;height:13px;border-radius:50%;background:var(--border);transition:background .15s;}
+.cp-pdot.on{background:#1c1c1c;}
+.cp-pbtn{background:var(--white);border:1px solid var(--border);color:var(--text);}
+.cp-pbtn:active{background:var(--bg2);}
+
+/* ── TOAST ── */
+/* ── WHO'S INSIDE PANEL ── */
+.wi-panel{margin-top:18px;}
+.wi-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.wi-title{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;font-weight:500;}
+.wi-count{font-size:10px;background:var(--crimson);color:#fff;padding:2px 8px;border-radius:10px;font-weight:600;}
+.wi-empty{text-align:center;padding:20px;color:var(--text3);font-size:12px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);}
+.wi-list{display:flex;flex-direction:column;gap:7px;}
+.wi-row{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.wi-row.wi-ov{border-color:var(--rbr);background:var(--rbg);}
+.wi-left{}
+.wi-name{font-size:13px;font-weight:500;color:var(--text);}
+.wi-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+.wi-pod{display:inline-block;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1px 7px;font-size:10px;color:var(--text2);margin-top:3px;font-weight:500;}
+.wi-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.wi-time{font-size:11px;color:var(--text3);text-align:right;line-height:1.4;}
+.wi-time.wi-ov-time{color:var(--crimson);font-weight:500;}
+.wi-co-btn{padding:6px 12px;background:var(--rbg);border:1px solid var(--rbr);border-radius:5px;color:var(--crimson);font-size:11px;cursor:pointer;font-weight:500;font-family:var(--f);}
+.wi-co-btn:active{transform:scale(.96);}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:#1c1c1c;border-radius:var(--r);padding:9px 18px;font-size:12px;color:#fff;z-index:9999;opacity:0;transition:all .25s;white-space:nowrap;font-weight:500;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty{text-align:center;padding:50px 20px;color:var(--text3);font-size:13px;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+</style>
+</head>
+<body>
+
+<!-- ══ FIRST TIME SETUP ══ -->
+<div id="ftScreen" class="screen hidden">
+  <div class="ft-logo"><span style="color:#e63946;">ACE</span> <span style="font-weight:300;color:#fff;">ACCESS CONTROL</span></div>
+  <div class="ft-tag">FIRST TIME SETUP</div>
+  <div class="ft-progress">
+    <div class="ft-dot on" id="ftd0"></div>
+    <div class="ft-dot" id="ftd1"></div>
+    <div class="ft-dot" id="ftd2"></div>
+  </div>
+  <div class="ft-card" id="ftCard"></div>
+</div>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginScreen" class="screen hidden">
+  <div class="l-logo"><span style="color:#e63946;font-weight:700;">ACE</span> <span style="font-weight:300;">ACCESS CONTROL</span></div>
+  <div class="l-tag">SECURE SITE ACCESS MANAGEMENT</div>
+  <div class="l-card">
+    <div class="l-field">
+      <label class="l-label">Email or Phone Number</label>
+      <input class="l-inp" id="loginId" type="text" placeholder="5714185953" autocomplete="off" autocorrect="off" autocapitalize="off">
+    </div>
+    <div class="l-divider">ENTER PIN</div>
+    <div class="pdots" style="margin-bottom:16px">
+      <div class="pdot l-pdot" id="ld0"></div><div class="pdot l-pdot" id="ld1"></div>
+      <div class="pdot l-pdot" id="ld2"></div><div class="pdot l-pdot" id="ld3"></div>
+    </div>
+    <div class="pgrid" id="loginGrid"></div>
+    <div class="l-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" style="display:none;flex-direction:column;height:100%;">
+  <div class="hdr">
+    <div class="hdr-logo"><span style="color:#e63946;font-weight:700;">ACE</span> <span style="color:#fff;font-weight:300;">ACCESS CONTROL</span></div>
+    <div class="hdr-r">
+      <div class="hdr-clock" id="clock">00:00:00</div>
+      <div class="acc-badge" id="accBadge"></div>
+      <div class="opill"><div class="odot" id="odot"></div><span id="olbl">OFFLINE</span></div>
+      <button class="soBtn" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+  <div class="bc">
+    <span class="bci" id="bcSite">—</span>
+    <span class="bcs">›</span>
+    <span class="bci" id="bcSt">—</span>
+    <span class="bcs">›</span>
+    <span class="bcc" id="bcUser">—</span>
+  </div>
+  <div class="nav" id="mainNav"></div>
+  <div class="main">
+
+    <div class="view" id="v-locations">
+      <div class="stabs" id="stTabs"></div>
+      <div class="slbl" id="locLbl"></div>
+      <div class="lgrid" id="locGrid"></div>
+      <div class="wi-panel" id="wiPanel" style="display:none">
+        <div class="wi-hd">
+          <span class="wi-title">WHO'S INSIDE NOW</span>
+          <span class="wi-count" id="wiCount">0</span>
+        </div>
+        <div class="wi-list" id="wiList"></div>
+      </div>
+    </div>
+
+    <div class="view" id="v-log">
+      <div class="stats">
+        <div class="stat"><div class="stn" id="sTot">0</div><div class="stl">TOTAL</div></div>
+        <div class="stat"><div class="stn" id="sAct">0</div><div class="stl">INSIDE</div></div>
+        <div class="stat"><div class="stn" id="sCo">0</div><div class="stl">COMPANIES</div></div>
+        <div class="stat"><div class="stn" id="sPnd">0</div><div class="stl">UNSYNCED</div></div>
+      </div>
+      <div class="toolbar">
+        <input class="fi-s" id="srch" placeholder="Search name, location, company..." oninput="renderLog()">
+        <select class="fs-s" id="fSite" onchange="renderLog()"><option value="">All Sites</option></select>
+        <select class="fs-s" id="fSt" onchange="renderLog()"><option value="">All Stations</option></select>
+        <select class="fs-s" id="fTy" onchange="renderLog()"><option value="">All</option><option value="IN">IN</option><option value="OUT">OUT</option></select>
+        <select class="fs-s" id="fWi" onchange="renderLog()"><option value="">All entries</option><option value="walkin">Walk-ins only</option><option value="staff">Staff only</option></select>
+        <select class="fs-s" id="fDt" onchange="renderLog()">
+          <option value="today">Today</option><option value="week">This week</option>
+          <option value="month">This month</option><option value="all">All time</option>
+        </select>
+        <button class="ebtn" onclick="exportCSV()">↓ CSV</button>
+      </div>
+      <div class="tblw"><table><thead><tr>
+        <th>Date/Time</th><th>Type</th><th>Worker</th><th>Company</th><th>Site</th><th>Station</th><th>Location</th><th>Auth By</th><th>Notes</th><th>Duration</th><th>Sync</th>
+      </tr></thead><tbody id="logBody"></tbody></table></div>
+    </div>
+
+    <div class="view" id="v-quickout">
+      <div class="slbl">ALL CURRENTLY OCCUPIED LOCATIONS</div>
+      <div class="qlist" id="qList"></div>
+    </div>
+
+    <div class="view" id="v-report">
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+        <select class="fs-s" id="repSite" onchange="renderReport()" style="flex:1;min-width:120px"></select>
+        <input type="date" class="fi-s" id="repDate" style="flex:1;min-width:120px" onchange="renderReport()">
+        <button class="ebtn" onclick="window.print()">↓ Print / PDF</button>
+      </div>
+      <div id="repContent"></div>
+    </div>
+
+    <div class="view" id="v-dashboard">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div class="slbl" style="margin:0">LIVE OCCUPANCY</div>
+        <span style="font-size:11px;color:var(--text3)" id="dashTs"></span>
+      </div>
+      <div class="agrid" id="dashGrid"></div>
+    </div>
+
+    <div class="view" id="v-setup">
+      <div class="ssec"><div class="shd">MY ACCOUNT</div><div class="sblk" id="myAccBlock"></div></div>
+      <div class="ssec" id="secPeople" style="display:none"><div class="shd">PEOPLE &amp; ACCESS</div><div id="peopleList"></div><button class="fbtn" onclick="openAddPerson()">+ ADD PERSON</button></div>
+      <div class="ssec" id="secSites" style="display:none"><div class="shd">SITES, STATIONS &amp; LOCATIONS</div><div id="sitesConfig"></div><button class="fbtn" id="addSiteBtn" onclick="addSite()" style="display:none">+ ADD SITE</button></div>
+      <div class="ssec" id="secCos"><div class="shd">COMPANIES &amp; STAFF</div><div id="coConfig"></div><button class="fbtn" onclick="addCo()">+ ADD COMPANY</button></div>
+      <div class="ssec" id="secEmps"><div class="shd">AUTHORISED EMPLOYEES</div><div class="tagw" id="empTags"></div><div class="arow"><input class="ai" id="empInp" placeholder="Employee name..." onkeydown="if(event.key==='Enter')addEmp()"><button class="abtn" onclick="addEmp()">+ ADD</button></div></div>
+      <div class="ssec" id="secOv"><div class="shd">OVERSTAY ALERT</div><div class="irow"><div><div class="ir-l">Alert after (hours)</div><div class="ir-s">Highlights workers inside longer than this</div></div><input class="capi" id="ovH" type="number" min="1" max="24" value="4" onchange="saveOv()"></div></div>
+      <div class="ssec" id="secSup" style="display:none"><div class="shd">SUPABASE SYNC</div><div class="fg"><label class="fl">Project URL</label><input class="fi" id="supUrl" oninput="saveSup()"></div><div class="fg"><label class="fl">Anon Key</label><input class="fi" id="supKey" oninput="saveSup()"></div><button class="cbtn" onclick="testSup()">TEST CONNECTION</button></div>
+      <div class="ssec"><div class="shd">DATA</div>
+        <div class="irow"><div><div class="ir-l">Local log retention</div><div class="ir-s">Synced logs older than this are removed locally</div></div><select class="fs-s" id="retDays" onchange="saveRet()"><option value="30">30 days</option><option value="60" selected>60 days</option><option value="90">90 days</option><option value="180">180 days</option></select></div>
+        <button class="fbtn" style="margin-top:10px" onclick="exportCSV()">↓ EXPORT ALL LOGS TO CSV</button>
+        <button class="fbtn red" style="margin-top:6px" onclick="clearLogs()">✕ CLEAR ALL LOCAL LOGS</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CHECK-IN MODAL -->
+<div class="ovl" id="ciModal">
+  <div class="modal">
+    <div class="mhd" id="ciTitle">CHECK IN</div><div class="msub" id="ciSub"></div>
+    <div id="warnBox" class="warnbox" style="display:none"></div>
+    <div id="walkInWarn" style="display:none;background:var(--abg);border:1px solid var(--abr);border-radius:var(--r);padding:10px 11px;margin-bottom:12px;font-size:12px;color:var(--amber);">⚠ Not in staff list — will be logged as <strong>Walk-in</strong></div>
+    <div class="fg"><label class="fl">Worker Name</label><input class="fi" id="wName" placeholder="Type to search or enter manually..." oninput="onWType()" autocomplete="off"><div class="fdrop" id="wDrop" style="display:none"></div></div>
+    <div class="fg"><label class="fl">Company</label><input class="fi" id="wCo" placeholder="Auto-filled or type..." autocomplete="off"></div>
+    <div class="fg" id="authFieldWrap">
+      <label class="fl">Authorised By</label>
+      <!-- Locked version for operators -->
+      <div id="authLocked" style="display:none;background:#f0f0f0;border:1px solid var(--border);border-radius:var(--r);padding:9px 11px;font-size:13px;color:var(--text2);display:flex;align-items:center;justify-content:space-between;">
+        <span id="authLockedName"></span>
+        <span style="font-size:10px;color:var(--text3);letter-spacing:1px;">YOU</span>
+      </div>
+      <!-- Editable version for full/super -->
+      <div id="authEditable">
+        <input class="fi" id="wAuth" placeholder="Type to search employee..." oninput="onAuthType()" autocomplete="off">
+        <div class="fdrop" id="authDrop" style="display:none"></div>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Notes (optional)</label><input class="fi" id="wNotes" placeholder="Reason, work type..." autocomplete="off"></div>
+    <div class="brow"><button class="btn btn-gh" onclick="closeModals()">CANCEL</button><button class="btn btn-g" id="ciBtn" onclick="submitCI()">CHECK IN</button></div>
+  </div>
+</div>
+
+<!-- CHECK-OUT MODAL -->
+<div class="ovl" id="coModal">
+  <div class="modal">
+    <div class="mhd">CHECK OUT</div><div class="msub" id="coSub"></div>
+    <div class="slbl">SELECT WHO IS LEAVING</div>
+    <div class="colist" id="coList"></div>
+    <div class="brow"><button class="btn btn-gh" onclick="closeModals()">CANCEL</button><button class="btn btn-r" onclick="submitCO()">CONFIRM OUT</button></div>
+  </div>
+</div>
+
+<!-- ADD/EDIT PERSON MODAL -->
+<div class="ovl" id="personModal">
+  <div class="modal">
+    <div class="mhd" id="personTitle">Add Person</div>
+    <div class="msub">They log in with their email/phone + 4-digit PIN.</div>
+    <div class="fg"><label class="fl">Full Name</label><input class="fi" id="pName" placeholder="Name..."></div>
+    <div class="fg"><label class="fl">Email or Phone</label><input class="fi" id="pId" placeholder="email@company.com or 5714185953" autocomplete="off" autocapitalize="off"></div>
+    <div class="fg"><label class="fl">Access Level</label>
+      <select class="fsel" id="pAccess" onchange="onAccChange()">
+        <option value="checkin">Check-in Only — locations + their station log</option>
+        <option value="full">Full Access — all stations at their site, reports, setup</option>
+        <option value="super" id="pSupOpt">Superuser — all sites, full system config</option>
+      </select>
+    </div>
+    <div id="pSiteWrap" class="fg"><label class="fl">Assigned Site</label><select class="fsel" id="pSite" onchange="onPSiteChg()"></select></div>
+    <div id="pStWrap" class="fg"><label class="fl">Assigned Station</label><select class="fsel" id="pSt"></select></div>
+    <div class="fg"><label class="fl">4-Digit PIN</label><input class="fi" id="pPin" type="password" maxlength="4" placeholder="••••" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+    <div class="brow"><button class="btn btn-gh" onclick="closeModals()">CANCEL</button><button class="btn btn-n" onclick="savePerson()">SAVE</button></div>
+  </div>
+</div>
+
+<!-- CHANGE PIN MODAL -->
+<div class="ovl" id="cpModal">
+  <div class="modal" style="max-width:300px;">
+    <div class="mhd" id="cpTitle">Change PIN</div><div class="msub" id="cpSub">Enter your new 4-digit PIN</div>
+    <div class="pdots">
+      <div class="pdot cp-pdot" id="cp0"></div><div class="pdot cp-pdot" id="cp1"></div>
+      <div class="pdot cp-pdot" id="cp2"></div><div class="pdot cp-pdot" id="cp3"></div>
+    </div>
+    <div class="pgrid" id="cpGrid"></div>
+    <div class="l-err" id="cpErr" style="margin-top:10px"></div>
+    <div style="margin-top:12px"><button class="btn btn-gh" style="width:100%;flex:1" onclick="closeModals()">CANCEL</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  STORAGE KEYS
+// ══════════════════════════════════════════
+const K={
+  sup:'ace_sup',       // {url,key}
+  people:'ace_people', // []
+  sites:'ace_sites',   // []
+  cos:'ace_cos',       // []
+  emps:'ace_emps',     // []
+  logs:'ace_logs',     // []
+  overstay:'ace_ov',
+  retention:'ace_ret',
+  configured:'ace_configured', // bool
+};
+function ls(k){return localStorage.getItem(k);}
+function lsj(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function sls(k,v){localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));}
+
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+const D={
+  sup:      lsj(K.sup)      || {url:'',key:''},
+  people:   lsj(K.people)   || [],
+  sites:    lsj(K.sites)    || [],
+  cos:      lsj(K.cos)      || [],
+  emps:     lsj(K.emps)     || [],
+  logs:     lsj(K.logs)     || [],
+  overstay: parseInt(ls(K.overstay)||'4'),
+  retention:parseInt(ls(K.retention)||'60'),
+};
+function saveLocal(){
+  sls(K.sup,D.sup);sls(K.people,D.people);sls(K.sites,D.sites);
+  sls(K.cos,D.cos);sls(K.emps,D.emps);sls(K.logs,D.logs);
+  sls(K.overstay,D.overstay);sls(K.retention,D.retention);
+}
+
+// ══════════════════════════════════════════
+//  SUPABASE HELPERS
+// ══════════════════════════════════════════
+function sbFetch(path,opts={}){
+  const h={'apikey':D.sup.key,'Authorization':'Bearer '+D.sup.key,'Content-Type':'application/json',...(opts.headers||{})};
+  return fetch(D.sup.url+path,{...opts,headers:h});
+}
+async function sbGet(path){
+  try{const r=await sbFetch(path);if(!r.ok)return null;return await r.json();}catch(e){return null;}
+}
+async function sbUpsert(table,data){
+  try{
+    const r=await sbFetch('/rest/v1/'+table,{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(data)});
+    return r.ok||r.status===201||r.status===200;
+  }catch(e){return false;}
+}
+async function sbDelete(table,match){
+  try{
+    const params=Object.entries(match).map(([k,v])=>`${k}=eq.${encodeURIComponent(v)}`).join('&');
+    const r=await sbFetch('/rest/v1/'+table+'?'+params,{method:'DELETE'});
+    return r.ok;
+  }catch(e){return false;}
+}
+async function sbCheck(){
+  try{const r=await sbFetch('/rest/v1/ace_config?limit=1');return r.ok||r.status===406;}
+  catch(e){return false;}
+}
+
+// ══════════════════════════════════════════
+//  SYNC CONFIG (push/pull people+sites+config)
+// ══════════════════════════════════════════
+async function pushConfig(){
+  if(!D.sup.url||!D.sup.key)return;
+  // Push each person
+  for(const p of D.people){
+    await sbUpsert('ace_people',{id:p.id,name:p.name,identifier:p.identifier,pin:p.pin,access:p.access,site_id:p.siteId||null,station_id:p.stationId||null,must_change_pin:p.mustChangePIN||false});
+  }
+  // Push sites as one JSON blob (simpler for config)
+  await sbUpsert('ace_config',[{key:'sites',value:JSON.stringify(D.sites)},{key:'companies',value:JSON.stringify(D.cos)},{key:'employees',value:JSON.stringify(D.emps)},{key:'overstay',value:String(D.overstay)}]);
+}
+async function pullConfig(){
+  if(!D.sup.url||!D.sup.key)return false;
+  try{
+    // Pull people
+    const ppl=await sbGet('/rest/v1/ace_people?order=name.asc&limit=500');
+    if(ppl&&Array.isArray(ppl)&&ppl.length>0){
+      D.people=ppl.map(p=>({id:p.id,name:p.name,identifier:p.identifier,pin:p.pin,access:p.access,siteId:p.site_id,stationId:p.station_id,mustChangePIN:p.must_change_pin}));
+    }
+    // Pull config blobs
+    const cfg=await sbGet('/rest/v1/ace_config?limit=100');
+    if(cfg&&Array.isArray(cfg)){
+      cfg.forEach(row=>{
+        if(row.key==='sites')try{D.sites=JSON.parse(row.value);}catch(e){}
+        if(row.key==='companies')try{D.cos=JSON.parse(row.value);}catch(e){}
+        if(row.key==='employees')try{D.emps=JSON.parse(row.value);}catch(e){}
+        if(row.key==='overstay')D.overstay=parseInt(row.value)||4;
+      });
+    }
+    saveLocal();
+    return true;
+  }catch(e){return false;}
+}
+
+// ══════════════════════════════════════════
+//  FIRST TIME SETUP
+// ══════════════════════════════════════════
+let ftStep = 0;
+let ftSupUrl = '', ftSupKey = '';
+let ftPin = '';
+
+// Show first-time setup
+function showFirstTime() {
+  document.getElementById('ftScreen').classList.remove('hidden');
+  renderFtStep();
+}
+
+// Render each step
+function renderFtStep() {
+  [0, 1, 2].forEach(i => document.getElementById('ftd' + i).className = 'ft-dot' + (i <= ftStep ? ' on' : ''));
+  const card = document.getElementById('ftCard');
+
+  if (ftStep === 0) {
+    // STEP 1: Supabase connection
+    card.innerHTML = `
+      <div class="ft-step">STEP 1 OF 3</div>
+      <div class="ft-title">Connect to Supabase</div>
+      <div class="ft-sub">Enter your Supabase project details to sync data across all iPads.</div>
+      <input class="ft-inp" id="ftUrl" placeholder="https://xxxx.supabase.co" type="url">
+      <input class="ft-inp" id="ftKey" placeholder="Anon key (eyJhbGci...)" type="text">
+      <button class="ft-btn primary" onclick="ftStep0()">Connect & Continue</button>
+      <div class="ft-err" id="ftErr"></div>`;
+  } else if (ftStep === 1) {
+    // STEP 2: Superuser creation
+    card.innerHTML = `
+      <div class="ft-step">STEP 2 OF 3</div>
+      <div class="ft-title">Create Superuser Account</div>
+      <div class="ft-sub">This is the master admin account. Keep these credentials safe.</div>
+      <input class="ft-inp" id="ftSuName" placeholder="Your full name">
+      <input class="ft-inp" id="ftSuId" placeholder="Email or phone (e.g. 5714185953)" autocapitalize="off" autocorrect="off">
+      <button class="ft-btn primary" onclick="ftNextStep1()" style="margin-top:12px;">Next</button>
+      <div class="ft-err" id="ftErr"></div>`;
+  } else if (ftStep === 2) {
+    // STEP 3: PIN setup
+    card.innerHTML = `
+      <div class="ft-step">STEP 3 OF 3</div>
+      <div class="ft-title">Set Your PIN</div>
+      <div class="ft-sub">Choose a 4-digit PIN you'll use to log in.</div>
+
+      <div class="pdots">
+        <div class="pdot l-pdot" id="ftp0"></div>
+        <div class="pdot l-pdot" id="ftp1"></div>
+        <div class="pdot l-pdot" id="ftp2"></div>
+        <div class="pdot l-pdot" id="ftp3"></div>
+      </div>
+
+      <div id="ftPinText" style="display:none;font-size:22px;letter-spacing:6px;text-align:center;margin-bottom:10px;"></div>
+      <button class="ft-btn" onclick="toggleFtPin()" style="margin-bottom:10px;">Show PIN</button>
+
+      <div class="pgrid" id="ftPinGrid"></div>
+      <div class="ft-err" id="ftErr"></div>`;
+
+    buildFtPinGrid();
+  }
+}
+
+// STEP 1: Connect to Supabase
+async function ftStep0() {
+  const url = document.getElementById('ftUrl').value.trim();
+  const key = document.getElementById('ftKey').value.trim();
+  if (!url || !key) {
+    document.getElementById('ftErr').textContent = 'Enter both URL and key';
+    return;
+  }
+
+  document.getElementById('ftErr').textContent = 'Testing connection...';
+  D.sup = { url, key };
+
+  const ok = await sbCheck();
+  if (!ok) {
+    document.getElementById('ftErr').textContent = 'Cannot connect. Check URL and key.';
+    D.sup = { url: '', key: '' };
+    return;
+  }
+
+  ftSupUrl = url;
+  ftSupKey = key;
+
+  // Pull existing config (if re-setup)
+  const pulled = await pullConfig();
+  if (pulled && D.people.length > 0) {
+    saveLocal(); sls(K.configured, '1');
+    document.getElementById('ftScreen').classList.add('hidden');
+    showLogin();
+    return;
+  }
+
+  ftStep = 1;
+  renderFtStep();
+}
+
+// STEP 2: Superuser Next
+function ftNextStep1() {
+  const name = document.getElementById('ftSuName').value.trim();
+  const id = document.getElementById('ftSuId').value.trim();
+  if (!name || !id) {
+    document.getElementById('ftErr').textContent = 'Fill in both fields';
+    return;
+  }
+
+  window._ftName = name;
+  window._ftId = id;
+
+  ftStep = 2;
+  renderFtStep();
+}
+
+// STEP 3: Build PIN grid
+function buildFtPinGrid() {
+  const g = document.getElementById('ftPinGrid');
+  g.innerHTML = '';
+  [1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(n => {
+    const d = document.createElement('div');
+    d.className = 'pbtn l-pbtn';
+    d.textContent = n;
+    if(n !== '') d.addEventListener('mousedown', () => ftPinPress(String(n)));
+    g.appendChild(d);
+  });
+}
+
+// STEP 3: PIN press logic
+function ftPinPress(n) {
+  document.getElementById('ftErr').textContent = '';
+  if (n === '⌫') { ftPin = ftPin.slice(0, -1); updFtPinDots(); return; }
+  if (ftPin.length >= 4) return;
+  ftPin += n;
+  updFtPinDots();
+  if (ftPin.length === 4) setTimeout(completeFtSetup, 130);
+}
+
+// STEP 3: Update PIN dots
+function updFtPinDots() {
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById('ftp' + i);
+    if (el) el.className = 'pdot l-pdot' + (i < ftPin.length ? ' on' : '');
+  }
+
+  const pinText = document.getElementById('ftPinText');
+  if (pinText.style.display !== 'none') pinText.textContent = ftPin.padEnd(4, '•');
+}
+
+// STEP 3: Show/hide PIN toggle
+function toggleFtPin() {
+  const pinText = document.getElementById('ftPinText');
+  if (pinText.style.display === 'none') {
+    pinText.style.display = 'block';
+    pinText.textContent = ftPin.padEnd(4, '•');
+  } else {
+    pinText.style.display = 'none';
+  }
+}
+
+// STEP 3: Complete setup
+async function completeFtSetup() {
+  if (ftPin.length !== 4) {
+    document.getElementById('ftErr').textContent = 'PIN must be 4 digits';
+    ftPin = ''; updFtPinDots();
+    return;
+  }
+
+  if (!window._ftName || !window._ftId) {
+    ftStep = 1; renderFtStep(); return;
+  }
+
+  const su = {
+    id: uid(),
+    name: window._ftName,
+    identifier: window._ftId.toLowerCase(),
+    pin: ftPin,
+    access: 'super',
+    siteId: null,
+    stationId: null,
+    mustChangePIN: false
+  };
+
+  D.people = [su];
+  D.sites = [{
+    id: uid(),
+    name: 'Site 1',
+    stations: [{ id: uid(), name: 'Station A', locations: [{ id: uid(), name: 'Pod 1', cap: 5 }, { id: uid(), name: 'Pod 2', cap: 5 }] }]
+  }];
+
+  saveLocal(); sls(K.configured, '1');
+  await pushConfig();
+
+  document.getElementById('ftScreen').classList.add('hidden');
+  toast('✓ Setup complete! You can now log in.');
+  showLogin();
+}
+// ══════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════
+let loginPin='';
+function showLogin(){
+  document.getElementById('loginScreen').classList.remove('hidden');
+  loginPin='';updLoginDots();
+  document.getElementById('loginErr').textContent='';
+  document.getElementById('loginId').value='';
+}
+(function buildLoginGrid(){
+  const g=document.getElementById('loginGrid');
+  [1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(n=>{
+    const d=document.createElement('div');d.className='pbtn l-pbtn';d.textContent=n;
+    if(n!=='')d.addEventListener('mousedown',()=>loginPress(String(n)));
+    g.appendChild(d);
+  });
+})();
+function loginPress(n){
+  document.getElementById('loginErr').textContent='';
+  if(n==='⌫'){loginPin=loginPin.slice(0,-1);updLoginDots();return;}
+  if(loginPin.length>=4)return;
+  loginPin+=n;updLoginDots();
+  if(loginPin.length===4)setTimeout(tryLogin,130);
+}
+function updLoginDots(){for(let i=0;i<4;i++)document.getElementById('ld'+i).className='pdot l-pdot'+(i<loginPin.length?' on':'');}
+function tryLogin(){
+  const id=document.getElementById('loginId').value.trim().toLowerCase();
+  if(!id){document.getElementById('loginErr').textContent='Enter your email or phone number';loginPin='';updLoginDots();return;}
+  const p=D.people.find(x=>x.identifier===id&&x.pin===loginPin);
+  if(!p){document.getElementById('loginErr').textContent='Incorrect email/phone or PIN. Try again.';loginPin='';updLoginDots();return;}
+  // Login success
+  const site=p.siteId?D.sites.find(s=>s.id===p.siteId):null;
+  let station=null;
+  if(site&&p.stationId)station=site.stations.find(s=>s.id===p.stationId);
+  if(site&&!station)station=site.stations[0]||null;
+  S={person:p,site,station,activeStId:station?.id||null};
+  loginPin='';updLoginDots();
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').style.display='flex';
+  initApp();
+  if(p.mustChangePIN)setTimeout(()=>openChangePin(true),400);
+}
+
+// ══════════════════════════════════════════
+//  SESSION
+// ══════════════════════════════════════════
+let S=null,curTab='';
+function signOut(){
+  S=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').classList.remove('hidden');
+  loginPin='';updLoginDots();
+  document.getElementById('loginErr').textContent='';
+  document.getElementById('loginId').value='';
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function uid(){return Date.now()+'_'+Math.random().toString(36).substr(2,8);}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function esc2(s){return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function fmtT(ts){return new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function fmtDT(ts){return new Date(ts).toLocaleString([],{month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function fmtDate(ts){return new Date(ts).toLocaleDateString([],{weekday:'short',year:'numeric',month:'short',day:'2-digit'});}
+function getDur(a,b=Date.now()){const s=Math.floor((b-a)/1000);if(s<60)return s+'s';if(s<3600)return Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';return Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m';}
+function isOv(ts){return(Date.now()-ts)>D.overstay*3600000;}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function dtFilter(ts,r){const d=new Date(ts),n=new Date();if(r==='today')return d.toDateString()===n.toDateString();if(r==='week'){const w=new Date(n);w.setDate(n.getDate()-7);return d>=w;}if(r==='month'){const m=new Date(n);m.setMonth(n.getMonth()-1);return d>=m;}return true;}
+function allStaff(){return D.cos.flatMap(c=>c.staff.map(s=>({name:s,company:c.name})));}
+function isSuper(){return S?.person.access==='super';}
+function isFull(){return S?.person.access==='full'||S?.person.access==='super';}
+
+// ══════════════════════════════════════════
+//  CLOCK / ONLINE
+// ══════════════════════════════════════════
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString();},1000);
+function updOnline(){
+  const dot=document.getElementById('odot'),lbl=document.getElementById('olbl');
+  const pnd=D.logs.filter(l=>!l.synced).length;
+  if(navigator.onLine&&D.sup.url){
+    if(pnd>0){dot.className='odot sy';lbl.textContent='SYNCING';syncPendingLogs();}
+    else{dot.className='odot on';lbl.textContent='ONLINE';}
+  } else if(navigator.onLine){dot.className='odot';lbl.textContent='NO SYNC';}
+  else{dot.className='odot';lbl.textContent='OFFLINE';}
+}
+window.addEventListener('online',()=>{updOnline();fullSync();});
+window.addEventListener('offline',updOnline);
+setInterval(()=>{if(S){updOnline();if(navigator.onLine&&D.sup.url)fullSync();}},60000);
+
+// ══════════════════════════════════════════
+//  FULL SYNC (config + logs)
+// ══════════════════════════════════════════
+async function fullSync(){
+  await pullConfig();
+  await pullLogs();
+  await syncPendingLogs();
+  cleanupOldLogs();
+  if(S&&curTab==='locations'){renderLocations();}
+  if(S&&curTab==='quickout')renderQuickOut();
+  if(S&&curTab==='dashboard')renderDash();
+}
+
+// ══════════════════════════════════════════
+//  LOG SYNC
+// ══════════════════════════════════════════
+async function syncPendingLogs(){
+  const pnd=D.logs.filter(l=>!l.synced);
+  for(const e of pnd)await trySyncLog(e);
+}
+async function trySyncLog(e){
+  if(!navigator.onLine||!D.sup.url||!D.sup.key)return;
+  const ok=await sbUpsert('ace_logs',{client_id:e.id,type:e.type,site_id:e.siteId,site_name:e.siteName,station_id:e.stationId,station_name:e.stationName,loc_id:e.locId,loc_name:e.locName,worker:e.worker,company:e.company||null,auth_by:e.authBy||null,notes:e.notes||null,logged_by:e.loggedBy||null,walk_in:e.walkIn||false,checkin_id:e.checkinId||null,checkin_time:e.checkinTime?new Date(e.checkinTime).toISOString():null,timestamp:new Date(e.timestamp).toISOString()});
+  if(ok){e.synced=true;saveLocal();updOnline();}
+}
+async function pullLogs(){
+  if(!D.sup.url||!D.sup.key)return;
+  try{
+    const last=D.logs.filter(l=>l.synced).reduce((a,b)=>b.timestamp>a?b.timestamp:a,0);
+    const since=last?new Date(last).toISOString():'1970-01-01T00:00:00Z';
+    const rows=await sbGet('/rest/v1/ace_logs?timestamp=gt.'+since+'&order=timestamp.asc&limit=1000');
+    if(!rows||!Array.isArray(rows))return;
+    let added=0;
+    rows.forEach(row=>{
+      if(!D.logs.find(l=>l.id===row.client_id)){
+        D.logs.push({id:row.client_id,type:row.type,siteId:row.site_id,siteName:row.site_name,stationId:row.station_id,stationName:row.station_name,locId:row.loc_id,locName:row.loc_name,worker:row.worker,company:row.company,authBy:row.auth_by,notes:row.notes,loggedBy:row.logged_by,walkIn:row.walk_in||false,checkinId:row.checkin_id,checkinTime:row.checkin_time?new Date(row.checkin_time).getTime():null,timestamp:new Date(row.timestamp).getTime(),synced:true});
+        added++;
+      }
+    });
+    if(added>0){saveLocal();}
+  }catch(e){}
+}
+
+// ── LOCAL CLEANUP (60 day default) ──
+function cleanupOldLogs(){
+  const cutoff=Date.now()-D.retention*86400000;
+  const before=D.logs.length;
+  D.logs=D.logs.filter(l=>!l.synced||l.timestamp>cutoff);
+  if(D.logs.length<before){saveLocal();toast('Cleaned up '+(before-D.logs.length)+' old local entries');}
+}
+
+// ══════════════════════════════════════════
+//  INIT APP
+// ══════════════════════════════════════════
+function initApp(){
+  updHeader();buildNav();
+  document.getElementById('ovH').value=D.overstay;
+  document.getElementById('retDays').value=D.retention;
+  if(D.sup.url){document.getElementById('supUrl').value=D.sup.url;document.getElementById('supKey').value=D.sup.key;}
+  goTab('locations');updOnline();
+  setTimeout(()=>{if(navigator.onLine&&D.sup.url)fullSync();},1000);
+}
+function updHeader(){
+  const p=S.person;
+  const b=document.getElementById('accBadge');
+  const lbl={super:'SUPERUSER',full:'FULL ACCESS',checkin:'CHECK-IN'};
+  const cls={super:'ab-super',full:'ab-full',checkin:'ab-ci'};
+  b.textContent=lbl[p.access]||p.access;b.className='acc-badge '+(cls[p.access]||'ab-ci');
+  const liveSite=getLiveSite();
+  const liveSt=getLiveStation();
+  document.getElementById('bcSite').textContent=liveSite?.name||(isSuper()?'All Sites':'No Site');
+  document.getElementById('bcSt').textContent=liveSt?.name||(isFull()?'All Stations':'No Station');
+  document.getElementById('bcUser').textContent=p.name;
+}
+function buildNav(){
+  const tabs=[{id:'locations',label:'LOCATIONS'},{id:'log',label:'LOG'}];
+  if(isFull()){tabs.push({id:'quickout',label:'QUICK OUT'});tabs.push({id:'report',label:'REPORT'});tabs.push({id:'dashboard',label:'DASHBOARD'});}
+  tabs.push({id:'setup',label:'SETUP'});
+  document.getElementById('mainNav').innerHTML=tabs.map(t=>`<div class="nt" id="tab-${t.id}" onclick="goTab('${t.id}')">${t.label}</div>`).join('');
+}
+function goTab(t){
+  curTab=t;
+  document.querySelectorAll('.nt').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  const tab=document.getElementById('tab-'+t);if(tab)tab.classList.add('active');
+  const view=document.getElementById('v-'+t);if(view)view.classList.add('active');
+  if(t==='locations'){renderStTabs();renderLocations();}
+  if(t==='log')renderLog();
+  if(t==='quickout')renderQuickOut();
+  if(t==='dashboard')renderDash();
+  if(t==='report')renderReport();
+  if(t==='setup')renderSetup();
+}
+
+// ══════════════════════════════════════════
+//  OCCUPANCY
+// ══════════════════════════════════════════
+function getOcc(stId,locId){
+  const rel=D.logs.filter(l=>l.stationId===stId&&l.locId===locId);
+  const map={};rel.forEach(l=>{if(!map[l.worker]||l.timestamp>map[l.worker].timestamp)map[l.worker]=l;});
+  return Object.values(map).filter(l=>l.type==='IN');
+}
+function wLoc(name){
+  const all=D.logs.filter(l=>l.worker===name);
+  if(!all.length)return null;
+  const last=all.reduce((a,b)=>b.timestamp>a.timestamp?b:a);
+  return last.type==='IN'?last:null;
+}
+
+// ══════════════════════════════════════════
+//  STATION TABS
+// ══════════════════════════════════════════
+function getLiveSite(){
+  // Always look up from D.sites so newly added stations appear immediately
+  return D.sites.find(s=>s.id===S.person.siteId)||null;
+}
+function getLiveStation(){
+  const site=getLiveSite();
+  if(!site)return null;
+  // Try to find the exact assigned station
+  const assigned=site.stations.find(s=>s.id===S.person.stationId);
+  if(assigned)return assigned;
+  // Fallback — stationId missing or doesn't match any station in this site
+  // This means the user profile has a stationId that doesn't exist in current site config
+  if(S.person.stationId&&site.stations.length){
+    console.warn('Assigned stationId not found:',S.person.stationId,'— falling back to first station');
+    toast('⚠ Assigned station not found — showing first station. Ask admin to re-assign you.');
+  }
+  return site.stations[0]||null;
+}
+function visSts(){
+  if(isSuper())return D.sites.flatMap(s=>s.stations.map(st=>({...st,siteName:s.name,siteId:s.id})));
+  if(isFull()){
+    const site=getLiveSite();
+    return(site?.stations||[]).map(st=>({...st,siteName:site.name,siteId:site.id}));
+  }
+  const st=getLiveStation(),site=getLiveSite();
+  return st?[{...st,siteName:site?.name||'',siteId:site?.id||''}]:[];
+}
+function renderStTabs(){
+  const sts=visSts();
+  if(!S.activeStId&&sts.length)S.activeStId=sts[0].id;
+  const el=document.getElementById('stTabs');el.innerHTML='';
+  if(sts.length<=1&&S.person.access==='checkin'){el.innerHTML='';return;}
+  sts.forEach(st=>{
+    const d=document.createElement('div');d.className='stab'+(S.activeStId===st.id?' active':'');
+    d.textContent=(isSuper()?st.siteName+' · ':'')+st.name;
+    d.onclick=()=>{S.activeStId=st.id;renderStTabs();renderLocations();};
+    el.appendChild(d);
+  });
+}
+function getActiveSt(){const sts=visSts();return sts.find(s=>s.id===S.activeStId)||sts[0]||null;}
+
+// ══════════════════════════════════════════
+//  LOCATIONS
+// ══════════════════════════════════════════
+function renderLocations(){
+  const st=getActiveSt(),grid=document.getElementById('locGrid'),lbl=document.getElementById('locLbl');
+  if(!st){grid.innerHTML='<div class="empty">No station assigned. Contact your administrator.</div>';lbl.textContent='';renderWhoIsInside(null);return;}
+  lbl.textContent=(st.siteName?st.siteName+' · ':'')+st.name+' — '+st.locations.length+' LOCATIONS';
+  grid.innerHTML='';
+  st.locations.forEach(loc=>{
+    const occ=getOcc(st.id,loc.id),cnt=occ.length,cap=loc.cap||0,isFul=cap>0&&cnt>=cap;
+    const card=document.createElement('div');
+    card.className='lcard '+(cnt===0?'lav':isFul?'lful':'locc');
+    let h=`<div class="ltop"></div><div class="lname">${esc(loc.name)}</div>
+      <div class="lstat">${cnt===0?'○ Available':isFul?'● Full':'● '+cnt+' Inside'}</div>`;
+    if(cap>0)h+=`<div class="lcap">${cnt}/${cap} capacity</div>`;
+    if(cnt>0)h+=`<div class="lchips">${occ.slice(0,3).map(o=>`<div class="chip${isOv(o.timestamp)?' ov':''}">${esc(o.worker)}${isOv(o.timestamp)?' ⚠':''} · ${getDur(o.timestamp)}</div>`).join('')}${cnt>3?`<div class="chip">+${cnt-3} more</div>`:''}</div>`;
+    card.innerHTML=h;
+    const row=document.createElement('div');row.className='lbtns';
+    const inB=document.createElement('div');inB.className='lb lb-in'+(isFul?' dis':'');inB.textContent='+ IN';
+    if(!isFul)inB.onclick=()=>openCI(st,loc);row.appendChild(inB);
+    if(cnt>0){const outB=document.createElement('div');outB.className='lb lb-out';outB.textContent='↑ OUT';outB.onclick=()=>openCO(st,loc,occ);row.appendChild(outB);}
+    card.appendChild(row);grid.appendChild(card);
+  });
+  renderWhoIsInside(st);
+}
+
+// ── WHO'S INSIDE PANEL (operator + all roles on locations screen) ──
+function renderWhoIsInside(st){
+  const panel=document.getElementById('wiPanel');
+  const list=document.getElementById('wiList');
+  const countEl=document.getElementById('wiCount');
+  if(!st){panel.style.display='none';return;}
+
+  // Gather all occupants for this station
+  const all=[];
+  st.locations.forEach(loc=>{
+    getOcc(st.id,loc.id).forEach(o=>all.push({...o,_loc:loc.name}));
+  });
+  all.sort((a,b)=>a.timestamp-b.timestamp);
+
+  panel.style.display='';
+  countEl.textContent=all.length;
+
+  if(!all.length){
+    list.innerHTML='<div class="wi-empty">No workers currently inside this station.</div>';
+    return;
+  }
+
+  // Store in cache array to avoid JSON-in-onclick issues
+  window._wiCache=all;
+  list.innerHTML=all.map((o,idx)=>{
+    const ov=isOv(o.timestamp);
+    return `<div class="wi-row${ov?' wi-ov':''}">
+      <div class="wi-left">
+        <div class="wi-name">${esc(o.worker)}${ov?'<span class="otag" style="margin-left:5px">OVERSTAY</span>':''}</div>
+        <div class="wi-meta">${esc(o.company||'—')}${o.notes?' · '+esc(o.notes):''}</div>
+        <span class="wi-pod">${esc(o._loc||o.locName)}</span>
+      </div>
+      <div class="wi-right">
+        <div class="wi-time${ov?' wi-ov-time':''}">
+          In: ${fmtT(o.timestamp)}<br>${getDur(o.timestamp)}
+        </div>
+        <button class="wi-co-btn" onclick="wiCheckOut(${idx})">Check Out</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function wiCheckOut(idx){
+  const o=window._wiCache&&window._wiCache[idx];
+  if(!o){toast('Checkout failed — please refresh');return;}
+  const st=getActiveSt();
+  const e={id:uid(),type:'OUT',
+    siteId:st?.siteId||o.siteId||'',siteName:st?.siteName||o.siteName||'',
+    stationId:st?.id||o.stationId,stationName:st?.name||o.stationName,
+    locId:o.locId,locName:o._loc||o.locName,
+    worker:o.worker,company:o.company,authBy:o.authBy,notes:o.notes,
+    checkinId:o.id,checkinTime:o.timestamp,
+    timestamp:Date.now(),synced:false,loggedBy:S.person.name};
+  D.logs.push(e);saveLocal();renderLocations();
+  toast('✓ Checked out: '+o.worker);trySyncLog(e);
+}
+
+// ══════════════════════════════════════════
+//  CHECK IN / OUT
+// ══════════════════════════════════════════
+let ctx={};
+let _isWalkIn=false; // Change 7 — track if current check-in is a walk-in
+
+function openCI(station,loc){
+  ctx={station,loc};
+  _isWalkIn=false;
+  document.getElementById('ciTitle').textContent='CHECK IN — '+loc.name;
+  document.getElementById('ciSub').textContent=station.name+(station.siteName?' · '+station.siteName:'');
+  ['wName','wCo','wAuth','wNotes'].forEach(id=>document.getElementById(id).value='');
+  ['wDrop','authDrop','warnBox','walkInWarn'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('ciBtn').disabled=false;
+  document.getElementById('ciBtn').style.opacity='1';
+
+  // Change 6 — Authorised By: auto-fill + lock for operators, editable for others
+  const isOp=S.person.access==='checkin';
+  document.getElementById('authLocked').style.display=isOp?'flex':'none';
+  document.getElementById('authEditable').style.display=isOp?'none':'';
+  if(isOp){
+    document.getElementById('authLockedName').textContent=S.person.name;
+  } else {
+    document.getElementById('wAuth').value='';
+    document.getElementById('authDrop').style.display='none';
+  }
+
+  document.getElementById('ciModal').classList.add('open');
+  setTimeout(()=>document.getElementById('wName').focus(),300);
+}
+function onWType(){
+  const q=document.getElementById('wName').value.toLowerCase().trim();
+  const raw=document.getElementById('wName').value;
+  const drop=document.getElementById('wDrop');
+  const wiWarn=document.getElementById('walkInWarn');
+
+  if(!q){
+    drop.style.display='none';
+    wiWarn.style.display='none';
+    _isWalkIn=false;
+    clearWarn();
+    return;
+  }
+
+  const m=allStaff().filter(s=>s.name.toLowerCase().includes(q));
+
+  // Change 7 — show walk-in warning if no matches found
+  if(m.length===0 && raw.length>=2){
+    wiWarn.style.display='block';
+    _isWalkIn=true;
+  } else {
+    wiWarn.style.display='none';
+    _isWalkIn=false;
+  }
+
+  let h=m.map(s=>`<div class="fdi" onmousedown="pickW('${esc2(s.name)}','${esc2(s.company)}')">${esc(s.name)}<div class="ds">${esc(s.company)}</div></div>`).join('');
+  if(!h)h=`<div class="fdi" onmousedown="pickW('${esc2(raw)}','')">Use: "${esc(raw)}"</div>`;
+  drop.innerHTML=h;drop.style.display='block';
+}
+function pickW(name,co){
+  document.getElementById('wName').value=name;
+  document.getElementById('wCo').value=co;
+  document.getElementById('wDrop').style.display='none';
+  // Clear walk-in flag — this is a known staff member
+  _isWalkIn=false;
+  document.getElementById('walkInWarn').style.display='none';
+  chkConflict(name);
+}
+function chkConflict(name){
+  const loc=wLoc(name),warn=document.getElementById('warnBox'),btn=document.getElementById('ciBtn');
+  if(loc){warn.innerHTML=`⚠ <strong>${esc(name)}</strong> is already at <strong>${esc(loc.locName)}</strong> (${esc(loc.stationName)}). Must check out first.`;warn.style.display='block';btn.disabled=true;btn.style.opacity='.4';}
+  else clearWarn();
+}
+function clearWarn(){document.getElementById('warnBox').style.display='none';document.getElementById('ciBtn').disabled=false;document.getElementById('ciBtn').style.opacity='1';}
+function onAuthType(){
+  const q=document.getElementById('wAuth').value.toLowerCase().trim(),drop=document.getElementById('authDrop');
+  if(!q){drop.style.display='none';return;}
+  const m=D.emps.filter(e=>e.toLowerCase().includes(q));
+  if(!m.length){drop.style.display='none';return;}
+  drop.innerHTML=m.map(e=>`<div class="fdi" onmousedown="pickAuth('${esc2(e)}')">${esc(e)}</div>`).join('');drop.style.display='block';
+}
+function pickAuth(name){document.getElementById('wAuth').value=name;document.getElementById('authDrop').style.display='none';}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('wName').addEventListener('blur',()=>setTimeout(()=>{document.getElementById('wDrop').style.display='none';const n=document.getElementById('wName').value.trim();if(n)chkConflict(n);},200));
+  document.getElementById('wAuth').addEventListener('blur',()=>setTimeout(()=>document.getElementById('authDrop').style.display='none',200));
+});
+function submitCI(){
+  const worker=document.getElementById('wName').value.trim();
+  const company=document.getElementById('wCo').value.trim();
+  const notes=document.getElementById('wNotes').value.trim();
+
+  // Change 6 — get authBy from locked field (operator) or editable field (full/super)
+  const isOp=S.person.access==='checkin';
+  const authBy=isOp ? S.person.name : document.getElementById('wAuth').value.trim();
+
+  if(!worker){toast('Enter a worker name');return;}
+  if(wLoc(worker)){toast('⚠ Worker must check out first');return;}
+
+  // Change 7 — final walk-in check: confirm not in staff list
+  const inStaffList=allStaff().some(s=>s.name.toLowerCase()===worker.toLowerCase());
+  const walkIn=!inStaffList;
+
+  const e={
+    id:uid(),type:'IN',
+    siteId:ctx.station.siteId||'',siteName:ctx.station.siteName||'',
+    stationId:ctx.station.id,stationName:ctx.station.name,
+    locId:ctx.loc.id,locName:ctx.loc.name,
+    worker,company,authBy,notes,
+    walkIn,  // Change 7
+    timestamp:Date.now(),synced:false,loggedBy:S.person.name
+  };
+  D.logs.push(e);saveLocal();closeModals();renderLocations();
+  toast('✓ Checked in: '+worker+(walkIn?' (Walk-in)':''));
+  trySyncLog(e);
+}
+let coSel=null;
+function openCO(station,loc,occ){
+  ctx={station,loc,occ};coSel=null;
+  document.getElementById('coSub').textContent=loc.name+' — '+station.name;
+  document.getElementById('coList').innerHTML=occ.map((o,i)=>{
+    const ov=isOv(o.timestamp);
+    return `<div class="cop" id="cop${i}" onmousedown="selCO(${i})">
+      <div><div class="cop-n">${esc(o.worker)}${ov?'<span class="otag">OVERSTAY</span>':''}</div>
+      <div class="cop-m">${esc(o.company||'—')}${o.notes?' · '+esc(o.notes):''}</div></div>
+      <div style="font-size:11px;color:var(--text3);text-align:right">${fmtT(o.timestamp)}<br>${getDur(o.timestamp)}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('coModal').classList.add('open');
+}
+function selCO(i){document.querySelectorAll('.cop').forEach(x=>x.classList.remove('sel'));document.getElementById('cop'+i).classList.add('sel');coSel=ctx.occ[i];}
+function submitCO(){
+  if(!coSel){toast('Select who is leaving');return;}
+  const e={id:uid(),type:'OUT',siteId:ctx.station.siteId||'',siteName:ctx.station.siteName||'',stationId:ctx.station.id,stationName:ctx.station.name,locId:ctx.loc.id,locName:ctx.loc.name,worker:coSel.worker,company:coSel.company,authBy:coSel.authBy,notes:coSel.notes,checkinId:coSel.id,checkinTime:coSel.timestamp,timestamp:Date.now(),synced:false,loggedBy:S.person.name};
+  D.logs.push(e);saveLocal();closeModals();renderLocations();toast('✓ Checked out: '+coSel.worker);trySyncLog(e);
+}
+function quickCO(idx){
+  const o=window._qcoCache&&window._qcoCache[idx];
+  if(!o){toast('Checkout failed — please refresh');return;}
+  const e={id:uid(),type:'OUT',
+    siteId:o._siteId||o.siteId||'',siteName:o._siteName||o.siteName||'',
+    stationId:o._stId||o.stationId,stationName:o._stName||o.stationName,
+    locId:o.locId,locName:o._loc||o.locName,
+    worker:o.worker,company:o.company,authBy:o.authBy,notes:o.notes,
+    checkinId:o.id,checkinTime:o.timestamp,
+    timestamp:Date.now(),synced:false,loggedBy:S.person.name};
+  D.logs.push(e);saveLocal();renderQuickOut();renderLocations();
+  toast('✓ Checked out: '+o.worker);trySyncLog(e);
+}
+function closeModals(){['ciModal','coModal','personModal','cpModal'].forEach(id=>document.getElementById(id).classList.remove('open'));}
+['ciModal','coModal','personModal','cpModal'].forEach(id=>document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeModals();}));
+
+// ══════════════════════════════════════════
+//  QUICK OUT
+// ══════════════════════════════════════════
+function renderQuickOut(){
+  const liveSite=getLiveSite();
+  const all=[];
+  D.sites.forEach(site=>site.stations.forEach(st=>st.locations.forEach(loc=>{
+    if(isFull()&&!isSuper()&&site.id!==liveSite?.id)return;
+    getOcc(st.id,loc.id).forEach(o=>all.push({...o,_site:site.name,_st:st.name,_loc:loc.name,_stId:st.id,_siteId:site.id,_siteName:site.name,_stName:st.name}));
+  })));
+  all.sort((a,b)=>a.timestamp-b.timestamp);
+  const el=document.getElementById('qList');
+  if(!all.length){el.innerHTML='<div class="empty">No workers currently inside.</div>';return;}
+  // Store in cache array to avoid JSON-in-onclick issues
+  window._qcoCache=all;
+  el.innerHTML=all.map((o,idx)=>{
+    const ov=isOv(o.timestamp);
+    return `<div class="qcard${ov?' ov':''}">
+      <div><div class="qname">${esc(o.worker)}${ov?'<span class="otag" style="margin-left:5px">OVERSTAY</span>':''}</div>
+      <div class="qmeta">${esc(o.company||'—')} · ${esc(o._site)} › ${esc(o._st)} › ${esc(o._loc)}</div>
+      ${o.notes?`<div class="qmeta">📝 ${esc(o.notes)}</div>`:''}</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <div style="font-size:11px;color:var(--text3);text-align:right">${fmtT(o.timestamp)}<br>${getDur(o.timestamp)}</div>
+        <button class="qbtn" onclick="quickCO(${idx})">Check Out</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  LOG
+// ══════════════════════════════════════════
+function renderLog(){
+  const a=S.person.access;
+  const liveSite=getLiveSite();
+  let base=D.logs;
+  if(a==='checkin'){const lst=getLiveStation();base=base.filter(l=>l.stationId===lst?.id);}
+  else if(a==='full')base=base.filter(l=>l.siteId===liveSite?.id);
+  document.getElementById('sTot').textContent=base.length;
+  const ws=new Set(base.map(l=>l.worker));let act=0;ws.forEach(w=>{if(wLoc(w))act++;});
+  document.getElementById('sAct').textContent=act;
+  document.getElementById('sCo').textContent=D.cos.length;
+  document.getElementById('sPnd').textContent=D.logs.filter(l=>!l.synced).length;
+  const fs=document.getElementById('fSite'),sv=fs.value;
+  fs.innerHTML='<option value="">All Sites</option>';
+  D.sites.filter(s=>isSuper()||s.id===liveSite?.id).forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;if(s.id===sv)o.selected=true;fs.appendChild(o);});
+  const fst=document.getElementById('fSt'),stv=fst.value;
+  fst.innerHTML='<option value="">All Stations</option>';
+  if(a==='checkin'){const lst=getLiveStation();const o=document.createElement('option');o.value=lst?.id;o.textContent=lst?.name;fst.appendChild(o);}
+  else D.sites.filter(s=>isSuper()||s.id===liveSite?.id).forEach(site=>site.stations.forEach(st=>{const o=document.createElement('option');o.value=st.id;o.textContent=site.name+' · '+st.name;if(st.id===stv)o.selected=true;fst.appendChild(o);}));
+  const q=(document.getElementById('srch').value||'').toLowerCase();
+  const sF=document.getElementById('fSite').value,stF=document.getElementById('fSt').value;
+  const tyF=document.getElementById('fTy').value,dtF=document.getElementById('fDt').value||'today';
+  const wiF=document.getElementById('fWi').value; // Change 7
+
+  let logs=[...base].reverse();
+  if(q)logs=logs.filter(l=>(l.worker+l.company+l.locName+l.stationName+l.siteName+l.authBy+l.notes).toLowerCase().includes(q));
+  if(sF)logs=logs.filter(l=>l.siteId===sF);
+  if(stF)logs=logs.filter(l=>l.stationId===stF);
+  if(tyF)logs=logs.filter(l=>l.type===tyF);
+  logs=logs.filter(l=>dtFilter(l.timestamp,dtF));
+  // Change 7 — walk-in filter
+  if(wiF==='walkin')logs=logs.filter(l=>l.walkIn);
+  if(wiF==='staff')logs=logs.filter(l=>!l.walkIn);
+
+  const body=document.getElementById('logBody');
+  if(!logs.length){body.innerHTML=`<tr><td colspan="12" style="text-align:center;padding:40px;color:var(--text3)">NO RECORDS</td></tr>`;return;}
+  body.innerHTML=logs.map(l=>{
+    const dur=(l.type==='OUT'&&l.checkinTime)?getDur(l.checkinTime,l.timestamp):'—';
+    return `<tr><td style="font-size:11px">${fmtDT(l.timestamp)}</td><td><span class="badge ${l.type==='IN'?'b-in':'b-out'}">${l.type}</span></td>
+      <td style="color:var(--text);font-weight:500">${esc(l.worker)}${l.walkIn?'<span class="badge b-wi" style="margin-left:5px">WALK-IN</span>':''}</td>
+      <td>${esc(l.company||'—')}</td>
+      <td style="font-size:11px">${esc(l.siteName||'—')}</td><td style="font-size:11px">${esc(l.stationName)}</td>
+      <td>${esc(l.locName)}</td><td>${esc(l.authBy||'—')}</td>
+      <td style="font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis">${esc(l.notes||'—')}</td>
+      <td style="font-size:11px;color:var(--text3)">${dur}</td>
+      <td><span class="badge ${l.synced?'b-sy':'b-lo'}">${l.synced?'SYNC':'LOCAL'}</span></td></tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  REPORT
+// ══════════════════════════════════════════
+function renderReport(){
+  const liveSite=getLiveSite();
+  const rs=document.getElementById('repSite'),rv=rs.value;
+  rs.innerHTML='<option value="">All Sites</option>';
+  D.sites.filter(s=>isSuper()||s.id===liveSite?.id).forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;if(s.id===rv)o.selected=true;rs.appendChild(o);});
+  const rd=document.getElementById('repDate');if(!rd.value)rd.value=new Date().toISOString().slice(0,10);
+  const ds=rd.value,sf=rs.value;
+  let dl=D.logs.filter(l=>{const d=new Date(l.timestamp).toISOString().slice(0,10);return d===ds&&(sf?l.siteId===sf:true)&&(isFull()&&!isSuper()?l.siteId===liveSite?.id:true);});
+  const inL=dl.filter(l=>l.type==='IN'),outL=dl.filter(l=>l.type==='OUT');
+  const walkIns=inL.filter(l=>l.walkIn).length;
+  const ws=new Set(inL.map(l=>l.worker)),cos=new Set(inL.map(l=>l.company).filter(Boolean));
+  const still=[];ws.forEach(w=>{const wl=dl.filter(l=>l.worker===w).sort((a,b)=>b.timestamp-a.timestamp);if(wl[0]?.type==='IN')still.push(wl[0]);});
+  const byL={},byCo={};
+  inL.forEach(l=>{const k=l.locName+' ('+l.stationName+')';byL[k]=(byL[k]||0)+1;});
+  inL.forEach(l=>{if(l.company)byCo[l.company]=(byCo[l.company]||0)+1;});
+  document.getElementById('repContent').innerHTML=`
+    <div class="rsec"><div class="rhd">Summary — ${fmtDate(new Date(ds).getTime()+43200000)}</div>
+      <div class="rrow"><span class="rkey">Total check-ins</span><span class="rval">${inL.length}</span></div>
+      <div class="rrow"><span class="rkey">Total check-outs</span><span class="rval">${outL.length}</span></div>
+      <div class="rrow"><span class="rkey">Unique workers</span><span class="rval">${ws.size}</span></div>
+      <div class="rrow"><span class="rkey">Companies on site</span><span class="rval">${cos.size}</span></div>
+      <div class="rrow"><span class="rkey">Walk-in entries</span><span class="rval" style="color:${walkIns>0?'#c2410c':'var(--green)'}">${walkIns}</span></div>
+      <div class="rrow"><span class="rkey">Still inside (no checkout)</span><span class="rval" style="color:${still.length>0?'var(--amber)':'var(--green)'}">${still.length}</span></div>
+    </div>
+    <div class="rsec"><div class="rhd">By Location</div>
+      ${Object.entries(byL).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="rrow"><span class="rkey">${esc(k)}</span><span class="rval">${v} check-in${v!==1?'s':''}</span></div>`).join('')||'<div class="rrow"><span class="rkey">No data</span></div>'}
+    </div>
+    <div class="rsec"><div class="rhd">By Company</div>
+      ${Object.entries(byCo).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="rrow"><span class="rkey">${esc(k)}</span><span class="rval">${v} check-in${v!==1?'s':''}</span></div>`).join('')||'<div class="rrow"><span class="rkey">No data</span></div>'}
+    </div>
+    ${still.length?`<div class="rsec"><div class="rhd" style="color:var(--amber)">⚠ Still Inside</div>${still.map(l=>`<div class="rrow"><span class="rkey">${esc(l.worker)} · ${esc(l.locName)}</span><span class="rval">In: ${fmtT(l.timestamp)}</span></div>`).join('')}</div>`:''}`;
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDash(){
+  document.getElementById('dashTs').textContent='Updated: '+new Date().toLocaleTimeString();
+  const liveSite=getLiveSite();
+  const sites=D.sites.filter(s=>isSuper()||s.id===liveSite?.id);
+  const grid=document.getElementById('dashGrid');grid.innerHTML='';
+  sites.forEach(site=>{
+    let tot=0;const card=document.createElement('div');card.className='acard';let sh='';
+    site.stations.forEach(st=>{
+      let lr='';
+      st.locations.forEach(loc=>{
+        const occ=getOcc(st.id,loc.id);tot+=occ.length;const ov=occ.some(o=>isOv(o.timestamp));
+        lr+=`<div class="alrow"><div style="font-size:12px;color:var(--text)">${esc(loc.name)}</div>
+          <div style="display:flex;align-items:center;gap:5px">
+            ${occ.length>0?`<div style="font-size:11px;color:var(--text3);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${occ.map(o=>esc(o.worker)).join(', ')}</div>`:''}
+            <span class="alb ${occ.length===0?'alb-e':ov?'alb-v':'alb-o'}">${occ.length===0?'Empty':occ.length+' inside'}</span>
+          </div></div>`;
+      });
+      sh+=`<div class="astb"><div class="astn">${esc(st.name)}</div>${lr}</div>`;
+    });
+    card.innerHTML=`<div class="ahd">${esc(site.name)}<span class="cnt">${tot} inside</span></div>${sh}`;
+    grid.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════
+//  SETUP
+// ══════════════════════════════════════════
+function renderSetup(){
+  const a=S.person.access;
+  // Section visibility by role
+  document.getElementById('secSites').style.display=isFull()?'':'none';
+  document.getElementById('addSiteBtn').style.display=isSuper()?'':'none';
+  document.getElementById('secPeople').style.display=isFull()?'':'none';
+  document.getElementById('secSup').style.display=isSuper()?'':'none';
+  // Operator hides companies, employees, overstay
+  document.getElementById('secCos').style.display=a==='checkin'?'none':'';
+  document.getElementById('secEmps').style.display=isSuper()?'':'none';
+  document.getElementById('secOv').style.display=a==='checkin'?'none':'';
+
+  if(document.getElementById('ovH'))document.getElementById('ovH').value=D.overstay;
+  if(document.getElementById('retDays'))document.getElementById('retDays').value=D.retention;
+
+  // My account block — all roles see this
+  const p=S.person;
+  const site=D.sites.find(s=>s.id===p.siteId);
+  const st=site?.stations.find(s=>s.id===p.stationId);
+  const aL={super:'Superuser',full:'Full Access',checkin:'Check-in Only'};
+
+  if(a==='checkin'){
+    // Operator: name display + edit email/phone + change PIN only
+    document.getElementById('myAccBlock').innerHTML=`
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:8px">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text)">${esc(p.name)}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">${site?esc(site.name):''}${st?' · '+esc(st.name):''}</div>
+        </div>
+        <span class="ap ap-c">Check-in Only</span>
+      </div>
+      <div class="fg" style="margin-bottom:12px">
+        <label class="fl">Email or Phone Number</label>
+        <input class="fi" id="opIdentifier" value="${esc(p.identifier)}" placeholder="Email or phone..." autocapitalize="off">
+      </div>
+      <button class="fbtn" style="margin-top:0;margin-bottom:6px" onclick="saveOperatorIdentifier()">Save Email / Phone</button>
+      <button class="fbtn" style="margin-top:0" onclick="openChangePin(false)">🔑 Change My PIN</button>`;
+  } else {
+    // Full access / Superuser: full account block
+    document.getElementById('myAccBlock').innerHTML=`
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:8px">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text)">${esc(p.name)}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">${esc(p.identifier)}${site?' · '+esc(site.name):''}${st?' · '+esc(st.name):''}</div>
+        </div>
+        <span class="ap ${p.access==='super'?'ap-s':'ap-f'}">${aL[p.access]}</span>
+      </div>
+      <button class="fbtn" style="margin-top:0" onclick="openChangePin(false)">🔑 Change My PIN</button>`;
+  }
+
+  // People list (full access + super)
+  if(isFull()){
+    let ppl=D.people;
+    if(!isSuper())ppl=ppl.filter(x=>x.access==='checkin'&&x.siteId===getLiveSite()?.id);
+    const aL2={super:'Superuser',full:'Full Access',checkin:'Check-in Only'};
+    document.getElementById('peopleList').innerHTML=ppl.map(p=>{
+      const ps=D.sites.find(s=>s.id===p.siteId),pst=ps?.stations.find(s=>s.id===p.stationId);
+      return `<div class="pcard"><div class="pcard-top">
+        <div><div class="pname">${esc(p.name)}</div><div class="pmeta">${esc(p.identifier)}${ps?' · '+esc(ps.name):''}${pst?' · '+esc(pst.name):''}</div></div>
+        <span class="ap ${p.access==='super'?'ap-s':p.access==='full'?'ap-f':'ap-c'}">${aL2[p.access]}</span>
+      </div><div class="pbtns">
+        <button class="pbtn2" onclick="openEditPerson('${p.id}')">Edit</button>
+        ${p.id!==S.person.id&&p.access!=='super'?`<button class="pbtn2 d" onclick="rmPerson('${p.id}')">Remove</button>`:''}
+      </div></div>`;
+    }).join('');
+  }
+
+  // Sites config — Superuser only: full control
+  // Full Access: can manage stations+locations within their site only
+  if(isSuper()){
+    document.getElementById('sitesConfig').innerHTML=D.sites.map((site,si)=>`
+      <div class="sblk"><div class="sblk-hd">
+        <input class="ni" value="${esc(site.name)}" placeholder="Site name" onchange="renameSite(${si},this.value)">
+        <button class="rm" onclick="rmSite(${si})">✕</button>
+      </div>
+      <div class="slbl">STATIONS</div>
+      ${site.stations.map((st,sti)=>`
+        <div class="stblk">
+          <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
+            <input class="ai" style="flex:1;font-size:13px;font-weight:500" value="${esc(st.name)}" onchange="renameSt(${si},${sti},this.value)">
+            <button class="rm" onclick="rmSt(${si},${sti})">✕</button>
+          </div>
+          <div class="slbl" style="margin-bottom:6px">LOCATIONS</div>
+          <div style="margin-bottom:8px">${st.locations.map((loc,li)=>`
+            <div class="lrow-s">
+              <input class="ai" style="flex:1;padding:4px 6px;font-size:12px" value="${esc(loc.name)}" onchange="renameL(${si},${sti},${li},this.value)">
+              <span style="font-size:10px;color:var(--text3)">Cap:</span>
+              <input class="capi" type="number" min="0" max="99" value="${loc.cap||0}" onchange="setLocCap(${si},${sti},${li},this.value)">
+              <button class="rm" style="padding:4px 8px;font-size:12px" onclick="rmL(${si},${sti},${li})">✕</button>
+            </div>`).join('')}</div>
+          <div class="arow"><input class="ai" id="li${si}_${sti}" placeholder="New location..." onkeydown="if(event.key==='Enter')addL(${si},${sti})"><button class="abtn" onclick="addL(${si},${sti})">+ LOCATION</button></div>
+        </div>`).join('')}
+      <button class="fbtn" onclick="addSt(${si})">+ ADD STATION</button></div>`).join('');
+  } else if(a==='full'){
+    // Full access — manage stations+locations within their assigned site only
+    const mySite=getLiveSite();
+    const si=D.sites.findIndex(s=>s.id===mySite?.id);
+    if(si>-1){
+      document.getElementById('secSites').style.display='';
+      document.getElementById('sitesConfig').innerHTML=`
+        <div class="sblk">
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;padding:8px 10px;background:var(--bg);border-radius:var(--r)">${esc(mySite.name)}</div>
+          <div class="slbl">STATIONS</div>
+          ${mySite.stations.map((st,sti)=>`
+            <div class="stblk">
+              <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
+                <input class="ai" style="flex:1;font-size:13px;font-weight:500" value="${esc(st.name)}" onchange="renameSt(${si},${sti},this.value)">
+                <button class="rm" onclick="rmSt(${si},${sti})">✕</button>
+              </div>
+              <div class="slbl" style="margin-bottom:6px">LOCATIONS</div>
+              <div style="margin-bottom:8px">${st.locations.map((loc,li)=>`
+                <div class="lrow-s">
+                  <input class="ai" style="flex:1;padding:4px 6px;font-size:12px" value="${esc(loc.name)}" onchange="renameL(${si},${sti},${li},this.value)">
+                  <span style="font-size:10px;color:var(--text3)">Cap:</span>
+                  <input class="capi" type="number" min="0" max="99" value="${loc.cap||0}" onchange="setLocCap(${si},${sti},${li},this.value)">
+                  <button class="rm" style="padding:4px 8px;font-size:12px" onclick="rmL(${si},${sti},${li})">✕</button>
+                </div>`).join('')}</div>
+              <div class="arow"><input class="ai" id="li${si}_${sti}" placeholder="New location..." onkeydown="if(event.key==='Enter')addL(${si},${sti})"><button class="abtn" onclick="addL(${si},${sti})">+ LOCATION</button></div>
+            </div>`).join('')}
+          <button class="fbtn" onclick="addSt(${si})">+ ADD STATION</button>
+        </div>`;
+    }
+  }
+
+  // Companies
+  if(a!=='checkin'){
+    document.getElementById('coConfig').innerHTML=D.cos.map((c,ci)=>`
+      <div class="coblk">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <input class="ni" style="font-size:13px" value="${esc(c.name)}" placeholder="Company" onchange="renameCo(${ci},this.value)">
+          <button class="rm" onclick="rmCo(${ci})">✕</button>
+        </div>
+        <div class="slbl" style="margin-bottom:6px">STAFF</div>
+        <div class="tagw">${c.staff.map((s,si)=>`<div class="tag">${esc(s)}<span class="tx" onclick="rmStaff(${ci},${si})">×</span></div>`).join('')}</div>
+        <div class="arow"><input class="ai" id="si${ci}" placeholder="Add staff..." onkeydown="if(event.key==='Enter')addStaff(${ci})"><button class="abtn" onclick="addStaff(${ci})">+ ADD</button></div>
+      </div>`).join('');
+    document.getElementById('empTags').innerHTML=D.emps.map((e,i)=>`<div class="tag">${esc(e)}<span class="tx" onclick="rmEmp(${i})">×</span></div>`).join('');
+  }
+}
+
+// Save operator email/phone
+async function saveOperatorIdentifier(){
+  const v=document.getElementById('opIdentifier').value.trim().toLowerCase();
+  if(!v){toast('Enter a valid email or phone');return;}
+  if(D.people.find(u=>u.identifier===v&&u.id!==S.person.id)){toast('Already in use by another user');return;}
+  const p=D.people.find(x=>x.id===S.person.id);
+  if(p){p.identifier=v;S.person.identifier=v;}
+  await cfgSave();toast('✓ Updated successfully');
+}
+
+// setup actions - all push to Supabase after change
+async function cfgSave(){saveLocal();if(navigator.onLine&&D.sup.url)await pushConfig();}
+function saveOv(){D.overstay=parseInt(document.getElementById('ovH').value)||4;cfgSave();}
+function saveRet(){D.retention=parseInt(document.getElementById('retDays').value)||60;saveLocal();}
+function addEmp(){const v=document.getElementById('empInp').value.trim();if(!v||D.emps.includes(v))return;D.emps.push(v);document.getElementById('empInp').value='';cfgSave();renderSetup();}
+function rmEmp(i){D.emps.splice(i,1);cfgSave();renderSetup();}
+function addSite(){D.sites.push({id:uid(),name:'New Site',stations:[{id:uid(),name:'Station A',locations:[{id:uid(),name:'Pod 1',cap:5}]}]});cfgSave();renderSetup();}
+function rmSite(i){if(!confirm('Remove site?'))return;D.sites.splice(i,1);cfgSave();renderSetup();}
+function renameSite(i,v){D.sites[i].name=v;cfgSave();}
+function addSt(si){D.sites[si].stations.push({id:uid(),name:'New Station',locations:[{id:uid(),name:'Pod 1',cap:5}]});cfgSave();renderSetup();}
+function rmSt(si,sti){if(D.sites[si].stations.length<=1){toast('Need at least one station');return;}if(!confirm('Remove?'))return;D.sites[si].stations.splice(sti,1);cfgSave();renderSetup();}
+function renameSt(si,sti,v){D.sites[si].stations[sti].name=v;cfgSave();}
+function addL(si,sti){const inp=document.getElementById('li'+si+'_'+sti);const v=inp.value.trim();if(!v)return;D.sites[si].stations[sti].locations.push({id:uid(),name:v,cap:5});inp.value='';cfgSave();renderSetup();renderLocations();}
+function rmL(si,sti,li){D.sites[si].stations[sti].locations.splice(li,1);cfgSave();renderSetup();renderLocations();}
+function renameL(si,sti,li,v){D.sites[si].stations[sti].locations[li].name=v;cfgSave();}
+function setLocCap(si,sti,li,v){D.sites[si].stations[sti].locations[li].cap=parseInt(v)||0;cfgSave();}
+function addCo(){D.cos.push({id:uid(),name:'New Company',staff:[]});cfgSave();renderSetup();}
+function rmCo(i){if(!confirm('Remove?'))return;D.cos.splice(i,1);cfgSave();renderSetup();}
+function renameCo(i,v){D.cos[i].name=v;cfgSave();}
+function addStaff(ci){const inp=document.getElementById('si'+ci);const v=inp.value.trim();if(!v)return;D.cos[ci].staff.push(v);inp.value='';cfgSave();renderSetup();}
+function rmStaff(ci,si){D.cos[ci].staff.splice(si,1);cfgSave();renderSetup();}
+function saveSup(){D.sup.url=document.getElementById('supUrl').value.trim();D.sup.key=document.getElementById('supKey').value.trim();saveLocal();}
+async function testSup(){if(!D.sup.url||!D.sup.key){toast('Enter URL and key first');return;}toast('Testing...');const ok=await sbCheck();toast(ok?'✓ Connected!':'Connection failed — check credentials');}
+
+// ── PEOPLE ──
+let editPersonId=null;
+function openAddPerson(){editPersonId=null;document.getElementById('personTitle').textContent='Add Person';popPersonModal(null);document.getElementById('personModal').classList.add('open');}
+function openEditPerson(id){editPersonId=id;document.getElementById('personTitle').textContent='Edit Person';popPersonModal(D.people.find(x=>x.id===id));document.getElementById('personModal').classList.add('open');}
+function popPersonModal(p){
+  document.getElementById('pName').value=p?.name||'';
+  document.getElementById('pId').value=p?.identifier||'';
+  document.getElementById('pAccess').value=p?.access||'checkin';
+  document.getElementById('pSupOpt').style.display=isSuper()?'':'none';
+  document.querySelector('#pAccess option[value="full"]').style.display=isSuper()?'':'none';
+  if(!isSuper())document.getElementById('pAccess').value='checkin';
+
+  // Build site dropdown
+  const ps=document.getElementById('pSite');
+  ps.innerHTML='';
+  D.sites.filter(s=>isSuper()||s.id===getLiveSite()?.id).forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s.id;o.textContent=s.name;
+    ps.appendChild(o);
+  });
+  // Explicitly set the value AFTER options are added — more reliable than selected=true
+  if(p?.siteId) ps.value=p.siteId;
+  else if(ps.options.length>0) ps.value=ps.options[0].value;
+
+  // Pass the target stationId directly so it gets pre-selected reliably
+  onPSiteChg(p?.stationId||null);
+
+  document.getElementById('pPin').value='';
+  onAccChange();
+}
+function onAccChange(){const a=document.getElementById('pAccess').value;document.getElementById('pSiteWrap').style.display=a==='super'?'none':'';document.getElementById('pStWrap').style.display=a==='checkin'?'':'none';}
+function onPSiteChg(preSelectStId=null){
+  const siteId=document.getElementById('pSite').value;
+  const site=D.sites.find(s=>s.id===siteId);
+  const sel=document.getElementById('pSt');
+  sel.innerHTML='';
+  if(!site||!site.stations.length){return;}
+  site.stations.forEach(st=>{
+    const o=document.createElement('option');
+    o.value=st.id;o.textContent=st.name;
+    sel.appendChild(o);
+  });
+  // Set station value explicitly — more reliable than selected attribute
+  if(preSelectStId){
+    sel.value=preSelectStId;
+    // Verify it actually matched — if not, warn
+    if(sel.value!==preSelectStId){
+      console.warn('Station ID not found in site:',preSelectStId,'site:',siteId);
+      sel.value=sel.options[0]?.value||'';
+    }
+  } else {
+    sel.value=sel.options[0]?.value||'';
+  }
+}
+async function savePerson(){
+  const name=document.getElementById('pName').value.trim();
+  const identifier=document.getElementById('pId').value.trim().toLowerCase();
+  const access=document.getElementById('pAccess').value;
+  const pin=document.getElementById('pPin').value.trim();
+  const siteId=document.getElementById('pSite').value;
+  const stId=document.getElementById('pSt').value;
+  if(!name){toast('Enter a name');return;}
+  if(!identifier){toast('Enter email or phone');return;}
+  if(!editPersonId&&(pin.length!==4||isNaN(pin))){toast('PIN must be 4 digits');return;}
+  if(pin&&(pin.length!==4||isNaN(pin))){toast('PIN must be 4 digits');return;}
+  // Validate stationId actually exists in the selected site
+  if(access==='checkin'){
+    const site=D.sites.find(s=>s.id===siteId);
+    const stValid=site?.stations.some(s=>s.id===stId);
+    if(!stValid){toast('Please select a valid station');return;}
+  }
+  if(D.people.find(u=>u.identifier===identifier&&u.id!==editPersonId)){toast('Email/phone already in use');return;}
+  if(editPersonId){
+    const p=D.people.find(x=>x.id===editPersonId);
+    if(p){p.name=name;p.identifier=identifier;p.access=access;p.siteId=access==='super'?null:siteId;p.stationId=access==='checkin'?stId:null;if(pin)p.pin=pin;}
+    toast('✓ Updated: '+name);
+  } else {
+    D.people.push({id:uid(),name,identifier,pin,access,siteId:access==='super'?null:siteId,stationId:access==='checkin'?stId:null,mustChangePIN:false});
+    toast('✓ Added: '+name);
+  }
+  await cfgSave();closeModals();renderSetup();
+}
+async function rmPerson(id){
+  if(!confirm('Remove this person?'))return;
+  const i=D.people.findIndex(x=>x.id===id);
+  if(i>-1&&D.people[i].access!=='super'){
+    D.people.splice(i,1);
+    await cfgSave();
+    if(D.sup.url)await sbDelete('ace_people',{id});
+    renderSetup();
+  }
+}
+
+// ── CHANGE PIN ──
+let cpPin='',cpForced=false;
+function openChangePin(forced){
+  cpForced=forced;cpPin='';
+  updCpDots();
+  document.getElementById('cpErr').textContent='';
+  document.getElementById('cpTitle').textContent=forced?'Set Your PIN':'Change PIN';
+  document.getElementById('cpSub').textContent=forced?'Welcome! Please set your 4-digit PIN before continuing.':'Enter your new 4-digit PIN';
+  buildCpGrid();
+  document.getElementById('cpModal').classList.add('open');
+}
+function buildCpGrid(){
+  const g=document.getElementById('cpGrid');g.innerHTML='';
+  [1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(n=>{
+    const d=document.createElement('div');d.className='pbtn cp-pbtn';d.textContent=n;
+    if(n!=='')d.addEventListener('mousedown',()=>cpPress(String(n)));
+    g.appendChild(d);
+  });
+}
+function cpPress(n){
+  document.getElementById('cpErr').textContent='';
+  if(n==='⌫'){cpPin=cpPin.slice(0,-1);updCpDots();return;}
+  if(cpPin.length>=4)return;
+  cpPin+=n;updCpDots();
+  if(cpPin.length===4)setTimeout(saveNewPin,130);
+}
+function updCpDots(){for(let i=0;i<4;i++)document.getElementById('cp'+i).className='pdot cp-pdot'+(i<cpPin.length?' on':'');}
+async function saveNewPin(){
+  if(cpPin.length!==4){document.getElementById('cpErr').textContent='Must be 4 digits';cpPin='';updCpDots();return;}
+  const p=D.people.find(x=>x.id===S.person.id);
+  if(p){p.pin=cpPin;p.mustChangePIN=false;S.person.pin=cpPin;S.person.mustChangePIN=false;}
+  await cfgSave();
+  closeModals();toast('✓ PIN updated successfully');
+}
+
+// ══════════════════════════════════════════
+//  EXPORT / CLEAR
+// ══════════════════════════════════════════
+function exportCSV(){
+  const h=['Timestamp','Type','Worker','Walk-in','Company','Site','Station','Location','Auth By','Notes','Duration','Logged By','Synced','ID'];
+  const rows=D.logs.map(l=>{const dur=(l.type==='OUT'&&l.checkinTime)?getDur(l.checkinTime,l.timestamp):'';return[fmtDT(l.timestamp),l.type,l.worker,l.walkIn?'Yes':'No',l.company||'',l.siteName||'',l.stationName,l.locName,l.authBy||'',l.notes||'',dur,l.loggedBy||'',l.synced?'Yes':'No',l.id];});
+  const csv=[h,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ace_access_'+new Date().toISOString().slice(0,10)+'.csv';a.click();toast('✓ Exported');
+}
+function clearLogs(){if(!confirm('Delete all local logs?'))return;D.logs=[];saveLocal();renderLocations();toast('Logs cleared');}
+
+// ══════════════════════════════════════════
+//  SUPABASE SQL HELPER (for ft step 1)
+// ══════════════════════════════════════════
+// Tables needed (run once in Supabase SQL editor):
+// See SQL comment at bottom of file
+
+// ══════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════
+document.getElementById('clock').textContent=new Date().toLocaleTimeString();
+
+// First time or returning?
+const configured=ls(K.configured)==='1';
+if(!configured||!D.sup.url){
+  showFirstTime();
+} else {
+  // Returning device - try to sync config then show login
+  showLogin();
+  if(navigator.onLine&&D.sup.url){
+    pullConfig().then(()=>{saveLocal();});
+  }
+}
+
+// Wire up ft step 1 continue button (dynamically rendered)
+document.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='ftContinue1')ftNextStep1();
+});
+// Override ft step 1 button to go next (added after render)
+const ftObserver=new MutationObserver(()=>{
+  const btn=document.querySelector('#ftCard .ft-btn.primary');
+  if(btn&&ftStep===1&&!btn._wired){btn._wired=true;btn.onclick=ftNextStep1;}
+});
+ftObserver.observe(document.getElementById('ftCard')||document.body,{childList:true,subtree:true});
+
+/*
+SUPABASE SQL — run once in your Supabase SQL editor:
+
+create table if not exists ace_people (
+  id text primary key,
+  name text not null,
+  identifier text unique not null,
+  pin text not null,
+  access text not null default 'checkin',
+  site_id text,
+  station_id text,
+  must_change_pin boolean default false,
+  updated_at timestamptz default now()
+);
+
+create table if not exists ace_config (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz default now()
+);
+
+create table if not exists ace_logs (
+  id serial primary key,
+  client_id text unique,
+  type text, site_id text, site_name text,
+  station_id text, station_name text,
+  loc_id text, loc_name text,
+  worker text, company text, auth_by text,
+  notes text, logged_by text,
+  checkin_id text, checkin_time timestamptz,
+  timestamp timestamptz,
+  created_at timestamptz default now()
+);
+*/
+</script>
+</body>
+</html>
